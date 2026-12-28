@@ -1,0 +1,45 @@
+/* Design tokens — sampled from the Figma "Partner Portal" file (approximate; refine against Figma). */
+:root {
+  /* Brand */
+  --navy: #26344f;
+  --navy-900: #0a172a;
+  --blue: #1232df;
+  --blue-700: #0e27b5;
+  --blue-50: #eff3ff;
+  --orange: #e8772e;
+  --orange-text: #c2561a;
+
+  /* Neutrals */
+  --bg-page: #f8fafc;
+  --surface: #ffffff;
+  --chip: #f2f5fa;
+  --border: #e3e8ef;
+  --border-strong: #cfd6e2;
+  --text: #16213a;
+  --text-muted: #5b667a;
+  --text-subtle: #8590a3;
+
+  /* Status */
+  --green: #3b6d11;
+  --green-50: #eaf3de;
+  --red: #d92d20;
+  --red-50: #fef3f2;
+  --amber-50: #fff6e5;
+
+  /* Type */
+  --font-sans: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Montserrat Variable', Montserrat, var(--font-sans);
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --shadow-pop: 0 12px 32px rgba(16, 24, 40, 0.12);
+
+  /* Layout */
+  --container: 1344px;
+  --container-narrow: 1120px;
+  --header-h: 60px;
+}
