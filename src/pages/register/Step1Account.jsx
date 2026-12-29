@@ -4,7 +4,7 @@ import { NumberedSection } from './SectionHeader'
 import { COUNTRIES, STATES, PARTNER_TYPES, DESIGNATIONS } from './options'
 import { api } from '../../api/client'
 
-export default function Step1Account({ data, setData, errors }) {
+export default function Step1Account({ data, setData, errors, lockEmail = false }) {
   const [reps, setReps] = useState([])
   const set = (k) => (e) => setData((d) => ({ ...d, [k]: e.target.value }))
 
@@ -57,7 +57,7 @@ export default function Step1Account({ data, setData, errors }) {
           <SelectField label="Your designation" required placeholder="Select designation" options={DESIGNATIONS} value={data.designation} onChange={set('designation')} error={errors.designation} />
           <TextField label="First name" required placeholder="Enter first name" value={data.firstName} onChange={set('firstName')} error={errors.firstName} />
           <TextField label="Last name" required placeholder="Enter last name" value={data.lastName} onChange={set('lastName')} error={errors.lastName} />
-          <TextField label="Work email" required type="email" placeholder="name@company.com" value={data.email} onChange={set('email')} error={errors.email} />
+          <TextField label="Work email" required type="email" placeholder="name@company.com" value={data.email} onChange={set('email')} error={errors.email} readOnly={lockEmail} hint={lockEmail ? 'Verified via Google Sign-In' : undefined} />
           <TextField label="Mobile number" required prefix="🇮🇳 +91" placeholder="98765 43210" value={data.mobile} onChange={set('mobile')} error={errors.mobile} inputMode="tel" />
           <TextField label="Create password" required type="password" placeholder="Min. 8 characters" value={data.password} onChange={set('password')} error={errors.password} autoComplete="new-password" />
           <TextField label="Confirm password" required type="password" placeholder="Re-enter password" value={data.confirmPassword} onChange={set('confirmPassword')} error={errors.confirmPassword} autoComplete="new-password" />

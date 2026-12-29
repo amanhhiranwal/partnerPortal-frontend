@@ -23,12 +23,25 @@ export function AuthProvider({ children }) {
     return res.user
   }, [])
 
+  const loginWithGoogle = useCallback(async (credential, remember = true) => {
+    const res = await api.googleAuth(credential)
+    if (res?.access_token) {
+      tokenStore.set(res.access_token, remember)
+      setUser(res.user)
+      return { status: 'authenticated', user: res.user }
+    }
+    return res
+  }, [])
+
   const logout = useCallback(() => {
     tokenStore.clear()
     setUser(null)
   }, [])
 
-  const value = useMemo(() => ({ user, loading, login, logout }), [user, loading, login, logout])
+  const value = useMemo(
+    () => ({ user, loading, login, loginWithGoogle, logout }),
+    [user, loading, login, loginWithGoogle, logout],
+  )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
 

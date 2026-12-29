@@ -1,15 +1,25 @@
 import { Link } from 'react-router-dom'
 
 /**
- * Synergy wordmark. Placeholder SVG text until the original logo asset is exported
- * from Figma into /public/images/logo.svg — then swap the <svg> for an <img>.
+ * Synergy Global wordmark — uses the exact exported Figma PNG for dark-on-light
+ * headers, and keeps the white SVG wordmark for dark backgrounds (`light={true}`).
  */
 export default function Logo({ to = '/', light = false, size = 'md' }) {
-  const color = light ? '#ffffff' : 'var(--navy)'
-  const height = size === 'lg' ? 36 : 30
+  const height = size === 'lg' ? 36 : 28
+  if (!light) {
+    return (
+      <Link to={to} className="logo" aria-label="Synergy Global home">
+        <img
+          src="/images/logo-dark.png"
+          alt="Synergy Global"
+          style={{ height: `${height}px`, width: 'auto', display: 'block' }}
+        />
+      </Link>
+    )
+  }
   return (
     <Link to={to} className="logo" aria-label="Synergy Global home">
-      <svg height={height} viewBox="0 0 110 36" role="img" aria-label="Synergy Global">
+      <svg height={size === 'lg' ? 36 : 30} viewBox="0 0 110 36" role="img" aria-label="Synergy Global">
         <text
           x="0"
           y="24"
@@ -18,7 +28,7 @@ export default function Logo({ to = '/', light = false, size = 'md' }) {
           fontStyle="italic"
           fontSize="27"
           letterSpacing="-1.5"
-          fill={color}
+          fill="#ffffff"
         >
           Synergy
         </text>

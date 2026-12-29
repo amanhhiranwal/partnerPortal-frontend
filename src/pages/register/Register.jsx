@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import PublicHeader from '../../components/PublicHeader'
 import Footer from '../../components/Footer'
 import Button from '../../components/Button'
@@ -16,6 +16,19 @@ import { validateStep } from './validate'
 import { api } from '../../api/client'
 
 const DRAFT_KEY = 'pp.registration.draft.v1'
+const GOOGLE_REG_KEY = 'pp.google.reg'
+
+function loadGooglePrefill(locationState) {
+  if (locationState?.googleRegistrationToken && locationState?.googleUser) {
+    return { token: locationState.googleRegistrationToken, user: locationState.googleUser }
+  }
+  try {
+    const raw = sessionStorage.getItem(GOOGLE_REG_KEY)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
 
 function loadDraft() {
   try {
@@ -34,14 +47,142 @@ function todayDMY() {
   return `${p(d.getDate())} / ${p(d.getMonth() + 1)} / ${d.getFullYear()}`
 }
 
+function buildTestForm(currentAccount, lockEmail) {
+  const firstName = currentAccount.firstName?.trim() || 'Rohit'
+  const lastName = currentAccount.lastName?.trim() || 'Mourya'
+  const email = lockEmail && currentAccount.email ? currentAccount.email : currentAccount.email?.trim() || 'test.partner@example.com'
+  const fullName = `${firstName} ${lastName}`.trim()
+
+  return {
+    account: {
+      country: 'India',
+      state: 'Delhi',
+      city: 'New Delhi',
+      representativeId: '1',
+      partnerType: 'Distributor',
+      designation: 'Director',
+      firstName,
+      lastName,
+      email,
+      mobile: '9876543210',
+      password: 'TestPassword@123',
+      confirmPassword: 'TestPassword@123',
+    },
+    business: {
+      gstin: '07AAAAA0000A1Z5',
+      pan: 'AAAAA0000A',
+      entityType: 'Private Limited',
+      yearEstablished: '2011 – 2020',
+      legalName: 'Synergy Demo Traders Pvt Ltd',
+      tradeName: 'Synergy Demo',
+      pin: '110001',
+      city: 'New Delhi',
+      district: 'Central Delhi',
+      state: 'Delhi',
+      address: '42 Connaught Place, Block B',
+      godownSame: true,
+      godownAddress: '42 Connaught Place, Block B',
+      premises: 'Owned',
+      rentAgreement: '',
+      officePhone: '0114567890',
+      officeEmail: email,
+      website: 'https://example.com',
+      contactPerson: fullName,
+      contactDesignation: 'Director',
+      contactMobile: '9876543210',
+    },
+    people: [
+      {
+        fullName,
+        designation: 'Director',
+        pan: 'AAAAA0000A',
+        aadhaar: '123456789012',
+        mobile: '9876543210',
+        email,
+        address: '42 Connaught Place, New Delhi',
+        panCard: '',
+        aadhaarCard: '',
+        photo: '',
+        signature: '',
+      },
+    ],
+    bank: {
+      holder: 'Synergy Demo Traders Pvt Ltd',
+      bankName: 'HDFC Bank',
+      branch: 'Connaught Place',
+      accountNumber: '50200012345678',
+      confirmAccountNumber: '50200012345678',
+      accountType: 'Current',
+      ifsc: 'HDFC0001234',
+      micr: '110240001',
+      cancelledCheque: '',
+      statement: '',
+      chequeNumber: '000123',
+      chequeBank: 'HDFC Bank',
+      chequeAccount: '50200012345678',
+      chequeScan: '',
+    },
+    profile: {
+      natureOfBusiness: 'Distributor',
+      retailers: '11 – 50',
+      otherBrands: 'Demo Brand',
+      areas: 'Delhi NCR',
+      staff: '11 – 25',
+      godownArea: '2000 sq ft',
+      monthlyPurchase: '₹5 – 25 lakh',
+      company: 'Synergy Global',
+      productLines: ['Interactive Flat Panels'],
+      financials: [
+        { year: 'FY 2025-26', turnover: '120', profit: '18', networth: '45' },
+        { year: 'FY 2024-25', turnover: '95', profit: '12', networth: '32' },
+        { year: 'FY 2023-24', turnover: '78', profit: '9', networth: '24' },
+        { year: 'FY 2022-23', turnover: '60', profit: '6', networth: '18' },
+      ],
+      balanceSheets: '',
+    },
+    references: {
+      suppliers: [
+        { name: 'Alpha Electronics Pvt Ltd', contact: 'R. Sharma', phone: '9811100001', address: 'Noida', annual: '25L' },
+        { name: 'Beta Power Corp', contact: 'S. Verma', phone: '9811100002', address: 'Gurugram', annual: '18L' },
+      ],
+      customers: [
+        { name: 'Sunrise Academy', contact: 'A. Mehta', phone: '9822200001', address: 'Delhi', annual: '15L' },
+        { name: 'Metro Tech Solutions', contact: 'P. Nair', phone: '9822200002', address: 'Faridabad', annual: '12L' },
+      ],
+    },
+    declaration: {
+      signatory: fullName,
+      designation: 'Director',
+      place: 'New Delhi',
+      date: todayDMY(),
+      signature: fullName,
+      accepted: true,
+    },
+  }
+}
+
 export default function Register() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const [googlePrefill] = useState(() => loadGooglePrefill(location.state))
   const [draft] = useState(loadDraft)
   const [form, setForm] = useState(() => {
     const f = draft?.form ?? initialForm()
-    return { ...f, declaration: { ...f.declaration, date: f.declaration.date || todayDMY() } }
+    const gUser = googlePrefill?.user
+    return {
+      ...f,
+      account: gUser
+        ? {
+            ...f.account,
+            firstName: gUser.first_name || f.account.firstName,
+            lastName: gUser.last_name || f.account.lastName,
+            email: gUser.email || f.account.email,
+          }
+        : f.account,
+      declaration: { ...f.declaration, date: f.declaration.date || todayDMY() },
+    }
   })
-  const [step, setStep] = useState(draft?.step ?? 1)
+  const [step, setStep] = useState(googlePrefill ? 1 : draft?.step ?? 1)
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
   const [submitError, setSubmitError] = useState('')
@@ -80,6 +221,14 @@ export default function Register() {
     scrollTop()
   }
 
+  function fillTestData() {
+    setForm((prev) => buildTestForm(prev.account, Boolean(googlePrefill?.token)))
+    setErrors({})
+    setSubmitError('')
+    setStep(7)
+    scrollTop()
+  }
+
   async function submit() {
     // Re-validate every step so nothing slips through the Edit shortcuts.
     for (let s = 1; s <= 7; s++) {
@@ -94,8 +243,12 @@ export default function Register() {
     setBusy(true)
     setSubmitError('')
     try {
-      const res = await api.submitApplication(form)
+      const payload = googlePrefill?.token
+        ? { ...form, googleRegistrationToken: googlePrefill.token }
+        : form
+      const res = await api.submitApplication(payload)
       localStorage.removeItem(DRAFT_KEY)
+      sessionStorage.removeItem(GOOGLE_REG_KEY)
       navigate('/register/submitted', { state: { applicationId: res.application_id, name: form.account.firstName, email: form.account.email } })
     } catch (err) {
       setSubmitError(err.message || 'Could not submit your application. Please try again.')
@@ -117,15 +270,35 @@ export default function Register() {
               <h1>{meta.title}</h1>
               <p className="register__sub">{meta.sub}</p>
             </div>
-            <p className="register__signin">
-              Already registered? <Link to="/sign-in">Sign in</Link>
-            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }}>
+              <p className="register__signin">
+                Already registered? <Link to="/sign-in">Sign in</Link>
+              </p>
+              {import.meta.env.DEV && (
+                <Button variant="secondary" size="sm" onClick={fillTestData}>
+                  Fill test data (Step 1–7)
+                </Button>
+              )}
+            </div>
           </div>
 
           <div className="register__card card">
             <Stepper current={step} />
 
-            {step === 1 && <Step1Account data={form.account} setData={section('account')} errors={errors} />}
+            {googlePrefill?.user?.email && step === 1 && (
+              <div className="auth-panel__notice" role="status">
+                Signed in with Google (<strong>{googlePrefill.user.email}</strong>). Complete your partner registration below — a Synergy Admin will review and activate your account.
+              </div>
+            )}
+
+            {step === 1 && (
+              <Step1Account
+                data={form.account}
+                setData={section('account')}
+                errors={errors}
+                lockEmail={Boolean(googlePrefill?.token)}
+              />
+            )}
             {step === 2 && <Step2Business data={form.business} setData={section('business')} errors={errors} />}
             {step === 3 && <Step3People data={form.people} setData={section('people')} errors={errors} />}
             {step === 4 && <Step4Bank data={form.bank} setData={section('bank')} errors={errors} />}

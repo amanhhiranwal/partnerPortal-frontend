@@ -39,11 +39,31 @@ export async function request(path, { method = 'GET', body, headers = {}, auth =
 
 export const api = {
   health: () => request('/health', { auth: false }),
+  heroSlides: () => request('/hero-slides', { auth: false }),
   login: (email, password) => request('/auth/login', { method: 'POST', body: { email, password }, auth: false }),
+  googleAuth: (credential) => request('/auth/google', { method: 'POST', body: { credential }, auth: false }),
+  forgotPassword: (email) => request('/auth/forgot-password', { method: 'POST', body: { email }, auth: false }),
   me: () => request('/auth/me'),
   representatives: (state) => request(`/representatives${state ? `?state=${encodeURIComponent(state)}` : ''}`, { auth: false }),
   submitApplication: (form) => request('/applications', { method: 'POST', body: form, auth: false }),
   dashboard: () => request('/dashboard'),
+  products: (params = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== '')).toString()
+    return request(`/products${qs ? `?${qs}` : ''}`)
+  },
+  product: (slug) => request(`/products/${encodeURIComponent(slug)}`),
+  news: () => request('/news'),
+  blogs: (category) => request(`/blogs${category ? `?category=${encodeURIComponent(category)}` : ''}`),
+  specSheets: (company) => request(`/spec-sheets${company ? `?company=${encodeURIComponent(company)}` : ''}`),
+  notifications: () => request('/notifications'),
+  markNotificationRead: (id) => request(`/notifications/${id}/read`, { method: 'PATCH' }),
+  markAllNotificationsRead: () => request('/notifications/read-all', { method: 'POST' }),
+  adminApplications: (status = 'submitted') => request(`/admin/applications?status=${encodeURIComponent(status)}`),
+  adminApplicationDetail: (id) => request(`/admin/applications/${id}`),
+  adminApproveApplication: (id, note) => request(`/admin/applications/${id}/approve`, { method: 'PATCH', body: { note } }),
+  adminRejectApplication: (id, note) => request(`/admin/applications/${id}/reject`, { method: 'PATCH', body: { note } }),
+  adminUsers: () => request('/admin/users'),
+  adminSetUserStatus: (id, is_active) => request(`/admin/users/${id}/status`, { method: 'PATCH', body: { is_active } }),
   downloadSpecSheet: async (id, title) => {
     const res = await fetch(`${BASE_URL}/spec-sheets/${id}/download`, { headers: { Authorization: `Bearer ${tokenStore.get()}` } })
     if (!res.ok) throw new Error('Download failed')

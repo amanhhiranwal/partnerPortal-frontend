@@ -1,29 +1,31 @@
-/* Design tokens — sampled from the Figma "Partner Portal" file (approximate; refine against Figma). */
+/* Design tokens — matched to the Figma "Partner Portal" prototype. */
 :root {
   /* Brand */
-  --navy: #26344f;
-  --navy-900: #0a172a;
-  --blue: #1232df;
-  --blue-700: #0e27b5;
+  --navy: #1d2d4f;
+  --navy-900: #0b1528;
+  --blue: #0022ff;
+  --blue-link: #0029ff;
+  --blue-700: #001bd1;
   --blue-50: #eff3ff;
-  --orange: #e8772e;
-  --orange-text: #c2561a;
+  --orange: #ea7623;
+  --orange-text: #c2611a;
 
   /* Neutrals */
   --bg-page: #f8fafc;
   --surface: #ffffff;
-  --chip: #f2f5fa;
-  --border: #e3e8ef;
-  --border-strong: #cfd6e2;
-  --text: #16213a;
-  --text-muted: #5b667a;
+  --chip: #f1f5f9;
+  --border: #e5e7eb;
+  --border-strong: #cbd5e1;
+  --text: #111827;
+  --text-body: #1f2937;
+  --text-muted: #6b7280;
   --text-subtle: #8590a3;
 
   /* Status */
   --green: #3b6d11;
   --green-50: #eaf3de;
-  --red: #d92d20;
-  --red-50: #fef3f2;
+  --red: #dc2626;
+  --red-50: #fef2f2;
   --amber-50: #fff6e5;
 
   /* Type */
@@ -35,11 +37,11 @@
   --radius: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.06);
-  --shadow-pop: 0 12px 32px rgba(16, 24, 40, 0.12);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.03), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-pop: 0 12px 32px rgba(15, 23, 42, 0.12);
 
   /* Layout */
-  --container: 1344px;
+  --container: 1280px;
   --container-narrow: 1120px;
-  --header-h: 60px;
+  --header-h: 72px;
 }
