@@ -1,8 +1,8 @@
-import { TextField, TextArea, SelectField, UploadField } from '../../components/Field'
+import { TextField, TextArea, SelectField, UploadField, PhoneField } from '../../components/Field'
 import Button from '../../components/Button'
 import Icon from '../../components/Icon'
 import { Section } from './SectionHeader'
-import { DESIGNATIONS, emptyPerson } from './options'
+import { COUNTRY_CODES, DESIGNATIONS, emptyPerson } from './options'
 
 export default function Step3People({ data, setData, errors }) {
   const update = (i, patch) => setData((list) => list.map((p, idx) => (idx === i ? { ...p, ...patch } : p)))
@@ -32,7 +32,15 @@ export default function Step3People({ data, setData, errors }) {
             <SelectField label="Designation" required placeholder="Select designation" options={DESIGNATIONS} {...bind(i, 'designation')} error={errors[`${i}.designation`]} />
             <TextField label="PAN" required placeholder="ABCDE1234F" maxLength={10} {...bind(i, 'pan')} error={errors[`${i}.pan`]} />
             <TextField label="Aadhaar number" required placeholder="XXXX XXXX XXXX" maxLength={14} {...bind(i, 'aadhaar')} error={errors[`${i}.aadhaar`]} />
-            <TextField label="Mobile number" required prefix="🇮🇳 +91" placeholder="98765 43210" {...bind(i, 'mobile')} error={errors[`${i}.mobile`]} />
+            <PhoneField
+              label="Mobile number"
+              required
+              countryCode={data[i].mobileCode || '+91'}
+              onCountryCodeChange={(code) => update(i, { mobileCode: code })}
+              countryOptions={COUNTRY_CODES}
+              {...bind(i, 'mobile')}
+              error={errors[`${i}.mobile`]}
+            />
             <TextField label="Email" required type="email" placeholder="name@company.com" {...bind(i, 'email')} error={errors[`${i}.email`]} />
           </div>
           <TextArea label="Residential address" required placeholder="House no., street, city, state, PIN" {...bind(i, 'address')} error={errors[`${i}.address`]} />

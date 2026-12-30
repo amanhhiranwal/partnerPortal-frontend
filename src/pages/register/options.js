@@ -1,6 +1,25 @@
 // Dropdown options. The Figma prototype shows only the closed dropdowns, so these lists are
 // sensible defaults — edit them (or serve them from the API) as the business confirms values.
-export const COUNTRIES = ['India']
+export const COUNTRY_CODES = [
+  { iso: 'IN', name: 'India', flag: '🇮🇳', dialCode: '+91', placeholder: '98765 43210', digits: 10 },
+  { iso: 'AE', name: 'United Arab Emirates', flag: '🇦🇪', dialCode: '+971', placeholder: '50 123 4567', digits: 9 },
+  { iso: 'US', name: 'United States', flag: '🇺🇸', dialCode: '+1', placeholder: '201 555 0123', digits: 10 },
+  { iso: 'GB', name: 'United Kingdom', flag: '🇬🇧', dialCode: '+44', placeholder: '7700 900123', digits: 10 },
+  { iso: 'SG', name: 'Singapore', flag: '🇸🇬', dialCode: '+65', placeholder: '8123 4567', digits: 8 },
+  { iso: 'SA', name: 'Saudi Arabia', flag: '🇸🇦', dialCode: '+966', placeholder: '50 123 4567', digits: 9 },
+  { iso: 'QA', name: 'Qatar', flag: '🇶🇦', dialCode: '+974', placeholder: '3312 3456', digits: 8 },
+  { iso: 'OM', name: 'Oman', flag: '🇴🇲', dialCode: '+968', placeholder: '9212 3456', digits: 8 },
+  { iso: 'NP', name: 'Nepal', flag: '🇳🇵', dialCode: '+977', placeholder: '984 123 4567', digits: 10 },
+  { iso: 'BD', name: 'Bangladesh', flag: '🇧🇩', dialCode: '+880', placeholder: '1712 345678', digits: 10 },
+  { iso: 'LK', name: 'Sri Lanka', flag: '🇱🇰', dialCode: '+94', placeholder: '71 234 5678', digits: 9 },
+  { iso: 'AU', name: 'Australia', flag: '🇦🇺', dialCode: '+61', placeholder: '412 345 678', digits: 9 },
+  { iso: 'DE', name: 'Germany', flag: '🇩🇪', dialCode: '+49', placeholder: '1512 3456789', digits: 11 },
+]
+
+export const COUNTRIES = COUNTRY_CODES.map((c) => c.name)
+
+export const countryByName = (name) => COUNTRY_CODES.find((c) => c.name === name) || COUNTRY_CODES[0]
+export const countryByDialCode = (code) => COUNTRY_CODES.find((c) => c.dialCode === code) || COUNTRY_CODES[0]
 
 export const STATES = [
   'Andhra Pradesh', 'Assam', 'Bihar', 'Chandigarh', 'Chhattisgarh', 'Delhi', 'Goa', 'Gujarat', 'Haryana',
@@ -40,7 +59,7 @@ export const STEP_META = [
 export const FINANCIAL_YEARS = ['FY 2025-26', 'FY 2024-25', 'FY 2023-24', 'FY 2022-23']
 
 export const emptyPerson = () => ({
-  fullName: '', designation: '', pan: '', aadhaar: '', mobile: '', email: '', address: '',
+  fullName: '', designation: '', pan: '', aadhaar: '', mobileCode: '+91', mobile: '', email: '', address: '',
   panCard: '', aadhaarCard: '', photo: '', signature: '',
 })
 export const emptyRef = () => ({ name: '', contact: '', phone: '', address: '', annual: '' })
@@ -48,13 +67,13 @@ export const emptyRef = () => ({ name: '', contact: '', phone: '', address: '', 
 export const initialForm = () => ({
   account: {
     country: 'India', state: '', city: '', representativeId: '',
-    partnerType: '', designation: '', firstName: '', lastName: '', email: '', mobile: '', password: '', confirmPassword: '',
+    partnerType: '', designation: '', firstName: '', lastName: '', email: '', countryCode: '+91', mobile: '', password: '', confirmPassword: '',
   },
   business: {
     gstin: '', pan: '', entityType: '', yearEstablished: '', legalName: '', tradeName: '',
     pin: '', city: '', district: '', state: '', address: '',
     godownSame: false, godownAddress: '', premises: '', rentAgreement: '',
-    officePhone: '', officeEmail: '', website: '', contactPerson: '', contactDesignation: '', contactMobile: '',
+    officePhoneCode: '+91', officePhone: '', officeEmail: '', website: '', contactPerson: '', contactDesignation: '', contactMobileCode: '+91', contactMobile: '',
   },
   people: [emptyPerson()],
   bank: {

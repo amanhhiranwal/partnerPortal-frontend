@@ -43,6 +43,12 @@ export const api = {
   login: (email, password) => request('/auth/login', { method: 'POST', body: { email, password }, auth: false }),
   googleAuth: (credential) => request('/auth/google', { method: 'POST', body: { credential }, auth: false }),
   forgotPassword: (email) => request('/auth/forgot-password', { method: 'POST', body: { email }, auth: false }),
+  resetPassword: (token, new_password, confirm_password) =>
+    request('/auth/reset-password', {
+      method: 'POST',
+      body: { token, new_password, confirm_password },
+      auth: false,
+    }),
   me: () => request('/auth/me'),
   representatives: (state) => request(`/representatives${state ? `?state=${encodeURIComponent(state)}` : ''}`, { auth: false }),
   submitApplication: (form) => request('/applications', { method: 'POST', body: form, auth: false }),

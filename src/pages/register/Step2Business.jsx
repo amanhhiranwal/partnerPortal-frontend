@@ -1,6 +1,6 @@
-import { TextField, TextArea, SelectField, Checkbox, UploadField } from '../../components/Field'
+import { TextField, TextArea, SelectField, Checkbox, UploadField, PhoneField } from '../../components/Field'
 import { Section } from './SectionHeader'
-import { STATES, ENTITY_TYPES, ESTABLISHMENT_YEARS, PREMISES, DESIGNATIONS } from './options'
+import { COUNTRY_CODES, STATES, ENTITY_TYPES, ESTABLISHMENT_YEARS, PREMISES, DESIGNATIONS } from './options'
 
 export default function Step2Business({ data, setData, errors }) {
   const set = (k) => (e) => setData((d) => ({ ...d, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
@@ -42,12 +42,31 @@ export default function Step2Business({ data, setData, errors }) {
 
       <Section title="Contact details">
         <div className="grid grid--3">
-          <TextField label="Office phone" required prefix="🇮🇳 +91" placeholder="0120 4567890" value={data.officePhone} onChange={set('officePhone')} error={errors.officePhone} inputMode="tel" />
+          <PhoneField
+            label="Office phone"
+            required
+            countryCode={data.officePhoneCode || '+91'}
+            onCountryCodeChange={(code) => setData((d) => ({ ...d, officePhoneCode: code }))}
+            countryOptions={COUNTRY_CODES}
+            placeholder="0120 4567890"
+            value={data.officePhone}
+            onChange={set('officePhone')}
+            error={errors.officePhone}
+          />
           <TextField label="Email ID" required type="email" placeholder="accounts@company.com" value={data.officeEmail} onChange={set('officeEmail')} error={errors.officeEmail} />
           <TextField label="Website" placeholder="www.company.com" value={data.website} onChange={set('website')} />
           <TextField label="Contact person" required placeholder="Full name" value={data.contactPerson} onChange={set('contactPerson')} error={errors.contactPerson} />
           <SelectField label="Contact designation" required placeholder="Select designation" options={DESIGNATIONS} value={data.contactDesignation} onChange={set('contactDesignation')} error={errors.contactDesignation} />
-          <TextField label="Contact person mobile" required prefix="🇮🇳 +91" placeholder="98765 43210" value={data.contactMobile} onChange={set('contactMobile')} error={errors.contactMobile} inputMode="tel" />
+          <PhoneField
+            label="Contact person mobile"
+            required
+            countryCode={data.contactMobileCode || '+91'}
+            onCountryCodeChange={(code) => setData((d) => ({ ...d, contactMobileCode: code }))}
+            countryOptions={COUNTRY_CODES}
+            value={data.contactMobile}
+            onChange={set('contactMobile')}
+            error={errors.contactMobile}
+          />
         </div>
       </Section>
     </>

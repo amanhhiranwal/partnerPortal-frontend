@@ -2,6 +2,8 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, RequireAuth } from './auth/AuthContext'
 import AppLayout from './layouts/AppLayout'
 import Welcome from './pages/Welcome'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
 import Dashboard from './pages/Dashboard'
 import Register from './pages/register/Register'
 import Submitted from './pages/register/Submitted'
@@ -13,7 +15,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Welcome key="choice" initialMode="choice" />} />
         <Route path="/sign-in" element={<Welcome key="login" initialMode="login" />} />
-        <Route path="/forgot-password" element={<ComingSoon title="Forgot password" public />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/privacy" element={<ComingSoon title="Privacy" public />} />
         <Route path="/terms" element={<ComingSoon title="Terms of Use" public />} />
         <Route path="/register" element={<Register />} />

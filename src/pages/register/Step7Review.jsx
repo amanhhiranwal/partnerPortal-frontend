@@ -46,7 +46,7 @@ export default function Step7Review({ form, setDeclaration, goTo, errors }) {
           <Row k="Name" v={`${a.firstName} ${a.lastName}`.trim()} />
           <Row k="Designation" v={a.designation} />
           <Row k="Work email" v={a.email} />
-          <Row k="Mobile number" v={a.mobile && `+91 ${a.mobile}`} />
+          <Row k="Mobile number" v={a.mobile && `${a.countryCode || '+91'} ${a.mobile}`} />
         </dl>
       </Block>
 
@@ -61,10 +61,10 @@ export default function Step7Review({ form, setDeclaration, goTo, errors }) {
           <Row k="Registered office" v={[b.address, b.city, b.district, b.state, b.pin].filter(Boolean).join(', ')} />
           <Row k="Godown / warehouse" v={b.godownSame ? 'Same as registered office' : b.godownAddress} />
           <Row k="Premises" v={b.premises} />
-          <Row k="Office phone" v={b.officePhone} />
+          <Row k="Office phone" v={b.officePhone && `${b.officePhoneCode || '+91'} ${b.officePhone}`} />
           <Row k="Email ID" v={b.officeEmail} />
           <Row k="Website" v={b.website} />
-          <Row k="Contact person" v={[b.contactPerson, b.contactDesignation, b.contactMobile && `+91 ${b.contactMobile}`].filter(Boolean).join(' · ')} />
+          <Row k="Contact person" v={[b.contactPerson, b.contactDesignation, b.contactMobile && `${b.contactMobileCode || '+91'} ${b.contactMobile}`].filter(Boolean).join(' · ')} />
         </dl>
       </Block>
 
@@ -78,7 +78,7 @@ export default function Step7Review({ form, setDeclaration, goTo, errors }) {
               <Row k="Full name" v={pp.fullName} />
               <Row k="PAN" v={pp.pan} />
               <Row k="Aadhaar" v={mask(pp.aadhaar)} />
-              <Row k="Mobile" v={pp.mobile && `+91 ${pp.mobile}`} />
+              <Row k="Mobile" v={pp.mobile && `${pp.mobileCode || '+91'} ${pp.mobile}`} />
               <Row k="Email" v={pp.email} />
               <Row k="Residential address" v={pp.address} />
               <Row k="Documents" v={[pp.panCard, pp.aadhaarCard, pp.photo, pp.signature].filter(Boolean).join(', ')} />

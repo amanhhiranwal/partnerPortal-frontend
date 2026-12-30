@@ -3,6 +3,11 @@ const PAN = /^[A-Z]{5}\d{4}[A-Z]$/i
 const IFSC = /^[A-Z]{4}0[A-Z0-9]{6}$/i
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const digits = (v) => String(v || '').replace(/\D/g, '')
+const validPhone = (v, code = '+91') => {
+  const len = digits(v).length
+  return code === '+91' ? len === 10 : len >= 7 && len <= 15
+}
+const phoneMsg = (code = '+91') => (code === '+91' ? 'Enter a 10-digit mobile number' : 'Enter a valid 7 to 15 digit number')
 const req = (errs, key, v, msg = 'Required') => { if (!String(v ?? '').trim()) errs[key] = msg }
 
 export function validateStep(step, form) {
@@ -11,7 +16,7 @@ export function validateStep(step, form) {
     const a = form.account
     ;['country', 'state', 'city', 'partnerType', 'designation', 'firstName', 'lastName'].forEach((k) => req(e, k, a[k]))
     if (!EMAIL.test(a.email)) e.email = 'Enter a valid work email'
-    if (digits(a.mobile).length !== 10) e.mobile = 'Enter a 10-digit mobile number'
+    if (!validPhone(a.mobile, a.countryCode || '+91')) e.mobile = phoneMsg(a.countryCode || '+91')
     if ((a.password || '').length < 8) e.password = 'Use at least 8 characters'
     if (a.confirmPassword !== a.password) e.confirmPassword = 'Passwords do not match'
   }
@@ -24,7 +29,7 @@ export function validateStep(step, form) {
     if (!b.godownSame) req(e, 'godownAddress', b.godownAddress)
     if (!digits(b.officePhone)) e.officePhone = 'Required'
     if (!EMAIL.test(b.officeEmail)) e.officeEmail = 'Enter a valid email'
-    if (digits(b.contactMobile).length !== 10) e.contactMobile = 'Enter a 10-digit mobile number'
+    if (!validPhone(b.contactMobile, b.contactMobileCode || '+91')) e.contactMobile = phoneMsg(b.contactMobileCode || '+91')
   }
   if (step === 3) {
     form.people.forEach((p, i) => {
@@ -32,7 +37,7 @@ export function validateStep(step, form) {
       req(e, `${i}.designation`, p.designation)
       if (!PAN.test(p.pan)) e[`${i}.pan`] = 'Enter a valid PAN'
       if (digits(p.aadhaar).length !== 12) e[`${i}.aadhaar`] = 'Enter a 12-digit Aadhaar number'
-      if (digits(p.mobile).length !== 10) e[`${i}.mobile`] = 'Enter a 10-digit mobile number'
+      if (!validPhone(p.mobile, p.mobileCode || '+91')) e[`${i}.mobile`] = phoneMsg(p.mobileCode || '+91')
       if (!EMAIL.test(p.email)) e[`${i}.email`] = 'Enter a valid email'
       req(e, `${i}.address`, p.address)
     })
