@@ -69,7 +69,7 @@ function buildTestForm(currentAccount, lockEmail) {
       confirmPassword: 'TestPassword@123',
     },
     business: {
-      gstin: '07AAAAA0000A1Z5',
+      gstin: '07AAAAA0000A1Z4',
       pan: 'AAAAA0000A',
       entityType: 'Private Limited',
       yearEstablished: '2011 – 2020',

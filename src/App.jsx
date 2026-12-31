@@ -5,6 +5,9 @@ import Welcome from './pages/Welcome'
 import ForgotPassword from './pages/ForgotPassword'
 import ResetPassword from './pages/ResetPassword'
 import Dashboard from './pages/Dashboard'
+import Products from './pages/Products'
+import ProductDetail from './pages/ProductDetail'
+import Orders from './pages/Orders'
 import Register from './pages/register/Register'
 import Submitted from './pages/register/Submitted'
 import ComingSoon from './pages/ComingSoon'
@@ -31,6 +34,9 @@ export default function App() {
           }
         >
           <Route index element={<Dashboard />} />
+          <Route path="products" element={<Products />} />
+          <Route path="products/:slug" element={<ProductDetail />} />
+          <Route path="orders" element={<Orders />} />
           <Route path="*" element={<ComingSoon />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

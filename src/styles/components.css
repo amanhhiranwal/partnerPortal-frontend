@@ -63,8 +63,9 @@
 .public-header__actions { display: flex; align-items: center; gap: 24px; }
 .logo { display: inline-flex; align-items: center; }
 
-.footer { background: var(--navy-900); color: #cbd5e1; margin-top: auto; }
+.footer { background: var(--navy-900); color: #cbd5e1; margin-top: auto; min-height: 116px; display: flex; align-items: center; }
 .footer__inner {
+  width: 100%;
   max-width: calc(var(--container) + 96px);
   margin: 0 auto;
   padding: 24px 48px;

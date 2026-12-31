@@ -5,7 +5,7 @@ import { api } from '../api/client'
 
 const QUICK_ACTIONS = [
   { label: 'Get started with Synergy', icon: 'award', to: '/app/getting-started', primary: true },
-  { label: 'Place an order', icon: 'shopping-cart', to: '/app/orders' },
+  { label: 'Place an order', icon: 'shopping-cart', to: '/app/products' },
   { label: 'Download price list', icon: 'download', to: '/app/pricing' },
   { label: 'Browse spec sheets', icon: 'file-text', to: '/app/specs' },
 ]

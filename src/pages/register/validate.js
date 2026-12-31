@@ -2,6 +2,37 @@ const GSTIN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/i
 const PAN = /^[A-Z]{5}\d{4}[A-Z]$/i
 const IFSC = /^[A-Z]{4}0[A-Z0-9]{6}$/i
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const GST_CHARS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+const VALID_PAN_ENTITY_CODES = new Set('ABCFGHLJPT')
+const cleanTaxId = (v) => String(v || '').replace(/\s+/g, '').toUpperCase()
+const validStateCode = (code) => {
+  const n = Number(code)
+  return (n >= 1 && n <= 38) || code === '97' || code === '99'
+}
+const gstinChecksumChar = (gstin14) => {
+  let factor = 1
+  let total = 0
+  for (const ch of gstin14) {
+    const code = GST_CHARS.indexOf(ch) * factor
+    factor = factor === 1 ? 2 : 1
+    total += Math.floor(code / 36) + (code % 36)
+  }
+  return GST_CHARS[(36 - (total % 36)) % 36]
+}
+const panError = (v) => {
+  const pan = cleanTaxId(v)
+  if (!PAN.test(pan)) return 'Enter a valid PAN (e.g. ABCDE1234F)'
+  if (!VALID_PAN_ENTITY_CODES.has(pan[3])) return 'Invalid PAN entity code (4th character)'
+  return ''
+}
+const gstinError = (v) => {
+  const gstin = cleanTaxId(v)
+  if (!GSTIN.test(gstin)) return 'Enter a valid 15-character GSTIN'
+  if (!validStateCode(gstin.slice(0, 2))) return 'Invalid GSTIN state code'
+  if (!VALID_PAN_ENTITY_CODES.has(gstin[5])) return 'Invalid entity code in GSTIN'
+  if (gstin[14] !== gstinChecksumChar(gstin.slice(0, 14))) return 'Invalid GSTIN check digit'
+  return ''
+}
 const digits = (v) => String(v || '').replace(/\D/g, '')
 const validPhone = (v, code = '+91') => {
   const len = digits(v).length
@@ -22,8 +53,11 @@ export function validateStep(step, form) {
   }
   if (step === 2) {
     const b = form.business
-    if (!GSTIN.test(b.gstin)) e.gstin = 'Enter a valid 15-character GSTIN'
-    if (!PAN.test(b.pan)) e.pan = 'Enter a valid PAN (e.g. ABCDE1234F)'
+    const gstErr = gstinError(b.gstin)
+    const pErr = panError(b.pan)
+    if (gstErr) e.gstin = gstErr
+    if (pErr) e.pan = pErr
+    else if (!gstErr && cleanTaxId(b.gstin).slice(2, 12) !== cleanTaxId(b.pan)) e.pan = 'Firm PAN must match the PAN inside GSTIN'
     ;['entityType', 'yearEstablished', 'legalName', 'city', 'district', 'state', 'address', 'contactPerson', 'contactDesignation'].forEach((k) => req(e, k, b[k]))
     if (digits(b.pin).length !== 6) e.pin = 'Enter a 6-digit PIN code'
     if (!b.godownSame) req(e, 'godownAddress', b.godownAddress)
@@ -35,7 +69,8 @@ export function validateStep(step, form) {
     form.people.forEach((p, i) => {
       req(e, `${i}.fullName`, p.fullName)
       req(e, `${i}.designation`, p.designation)
-      if (!PAN.test(p.pan)) e[`${i}.pan`] = 'Enter a valid PAN'
+      const pErr = panError(p.pan)
+      if (pErr) e[`${i}.pan`] = pErr
       if (digits(p.aadhaar).length !== 12) e[`${i}.aadhaar`] = 'Enter a 12-digit Aadhaar number'
       if (!validPhone(p.mobile, p.mobileCode || '+91')) e[`${i}.mobile`] = phoneMsg(p.mobileCode || '+91')
       if (!EMAIL.test(p.email)) e[`${i}.email`] = 'Enter a valid email'

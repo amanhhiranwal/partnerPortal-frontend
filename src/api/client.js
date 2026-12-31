@@ -51,6 +51,10 @@ export const api = {
     }),
   me: () => request('/auth/me'),
   representatives: (state) => request(`/representatives${state ? `?state=${encodeURIComponent(state)}` : ''}`, { auth: false }),
+  lookupPincode: (pin) => request(`/pincode/${encodeURIComponent(pin)}`, { auth: false }),
+  assignedAvp: () => request('/orders/assigned-avp'),
+  orders: () => request('/orders'),
+  createOrder: (payload) => request('/orders', { method: 'POST', body: payload }),
   submitApplication: (form) => request('/applications', { method: 'POST', body: form, auth: false }),
   dashboard: () => request('/dashboard'),
   products: (params = {}) => {

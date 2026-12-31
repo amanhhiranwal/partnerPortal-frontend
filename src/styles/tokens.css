@@ -2,7 +2,7 @@
 :root {
   /* Brand */
   --navy: #1d2d4f;
-  --navy-900: #0b1528;
+  --navy-900: #06172d;
   --blue: #0022ff;
   --blue-link: #0029ff;
   --blue-700: #001bd1;
@@ -43,5 +43,5 @@
   /* Layout */
   --container: 1280px;
   --container-narrow: 1120px;
-  --header-h: 72px;
+  --header-h: 64px;
 }

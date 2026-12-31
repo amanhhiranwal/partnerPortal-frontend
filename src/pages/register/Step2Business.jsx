@@ -1,9 +1,39 @@
+import { useRef, useState } from 'react'
 import { TextField, TextArea, SelectField, Checkbox, UploadField, PhoneField } from '../../components/Field'
+import { api } from '../../api/client'
 import { Section } from './SectionHeader'
 import { COUNTRY_CODES, STATES, ENTITY_TYPES, ESTABLISHMENT_YEARS, PREMISES, DESIGNATIONS } from './options'
 
 export default function Step2Business({ data, setData, errors }) {
   const set = (k) => (e) => setData((d) => ({ ...d, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }))
+  const [pinHint, setPinHint] = useState('')
+  const pinReqRef = useRef(0)
+
+  async function onPinChange(e) {
+    const pin = e.target.value.replace(/\D/g, '').slice(0, 6)
+    setData((d) => ({ ...d, pin }))
+    const reqId = ++pinReqRef.current
+    if (pin.length < 6) {
+      setPinHint('')
+      return
+    }
+    setPinHint('Fetching city, district & state…')
+    try {
+      const res = await api.lookupPincode(pin)
+      if (pinReqRef.current !== reqId) return
+      setData((d) => ({
+        ...d,
+        city: res.city || d.city,
+        district: res.district || d.district,
+        state: STATES.includes(res.state) ? res.state : d.state,
+      }))
+      setPinHint('City, district & state filled automatically')
+    } catch (err) {
+      if (pinReqRef.current !== reqId) return
+      setPinHint(err.status === 404 ? 'PIN code not found — please fill manually' : 'Could not fetch PIN details — please fill manually')
+    }
+  }
+
   return (
     <>
       <Section title="Firm details">
@@ -19,7 +49,7 @@ export default function Step2Business({ data, setData, errors }) {
 
       <Section title="Registered office">
         <div className="grid grid--4">
-          <TextField label="PIN code" required placeholder="Enter Pincode" value={data.pin} onChange={set('pin')} error={errors.pin} maxLength={6} inputMode="numeric" />
+          <TextField label="PIN code" required placeholder="Enter Pincode" value={data.pin} onChange={onPinChange} error={errors.pin} hint={pinHint} maxLength={6} inputMode="numeric" />
           <TextField label="City" required placeholder="Enter city" value={data.city} onChange={set('city')} error={errors.city} />
           <TextField label="District" required placeholder="Enter district" value={data.district} onChange={set('district')} error={errors.district} />
           <SelectField label="State" required placeholder="Select state" options={STATES} value={data.state} onChange={set('state')} error={errors.state} />
