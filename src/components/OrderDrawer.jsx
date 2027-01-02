@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from './Icon'
 import { api } from '../api/client'
+import { formatLineOptions } from '../data/orderCart'
 import './OrderDrawer.css'
 
 function avpInitials(name) {
@@ -90,7 +91,13 @@ export default function OrderDrawer({ open, items, onUpdateQty, onClearCart, onC
     setError('')
     try {
       const order = await api.createOrder({
-        items: items.map((i) => ({ slug: i.product.slug, quantity: i.quantity })),
+        items: items.map((i) => ({
+          slug: i.product.slug,
+          quantity: i.quantity,
+          configuration: i.configuration || '',
+          warranty: i.warranty || '',
+          addons: Array.isArray(i.addons) ? i.addons : [],
+        })),
         note,
       })
       setSubmitted(order)
@@ -163,15 +170,19 @@ export default function OrderDrawer({ open, items, onUpdateQty, onClearCart, onC
               </div>
             ) : (
               <ul className="order-drawer__lines">
-                {items.map(({ product, quantity }) => {
+                {items.map((item) => {
+                  const { product, quantity } = item
+                  const lineKey = item.key || product.slug
                   const sku = product.sku || ''
+                  const optionsText = formatLineOptions(item)
                   return (
-                    <li key={product.slug} className="order-drawer__line">
+                    <li key={lineKey} className="order-drawer__line">
                       <DrawerThumb src={product.image} alt={product.name} />
                       <div className="order-drawer__meta">
                         <strong>{product.name}</strong>
                         {sku && <span>{sku}</span>}
-                        <button type="button" className="order-drawer__remove" onClick={() => onUpdateQty(product.slug, 0)}>
+                        {optionsText && <span className="order-drawer__options">{optionsText}</span>}
+                        <button type="button" className="order-drawer__remove" onClick={() => onUpdateQty(lineKey, 0)}>
                           Remove
                         </button>
                       </div>
@@ -179,7 +190,7 @@ export default function OrderDrawer({ open, items, onUpdateQty, onClearCart, onC
                         <button
                           type="button"
                           aria-label="Decrease quantity"
-                          onClick={() => onUpdateQty(product.slug, quantity - 1)}
+                          onClick={() => onUpdateQty(lineKey, quantity - 1)}
                         >
                           −
                         </button>
@@ -187,7 +198,7 @@ export default function OrderDrawer({ open, items, onUpdateQty, onClearCart, onC
                         <button
                           type="button"
                           aria-label="Increase quantity"
-                          onClick={() => onUpdateQty(product.slug, quantity + 1)}
+                          onClick={() => onUpdateQty(lineKey, quantity + 1)}
                         >
                           +
                         </button>

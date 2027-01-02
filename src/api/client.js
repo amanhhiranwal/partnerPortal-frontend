@@ -53,7 +53,7 @@ export const api = {
   representatives: (state) => request(`/representatives${state ? `?state=${encodeURIComponent(state)}` : ''}`, { auth: false }),
   lookupPincode: (pin) => request(`/pincode/${encodeURIComponent(pin)}`, { auth: false }),
   assignedAvp: () => request('/orders/assigned-avp'),
-  orders: () => request('/orders'),
+  orders: (days = 90) => request(`/orders${days ? `?days=${encodeURIComponent(days)}` : ''}`),
   createOrder: (payload) => request('/orders', { method: 'POST', body: payload }),
   submitApplication: (form) => request('/applications', { method: 'POST', body: form, auth: false }),
   dashboard: () => request('/dashboard'),

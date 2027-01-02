@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon'
 import { api } from '../api/client'
-import { cartTotals, readCart, writeCart } from '../data/orderCart'
+import { addCartLine, cartTotals, formatLineOptions, readCart } from '../data/orderCart'
 import '../components/OrderDrawer.css'
 import './Orders.css'
 
@@ -139,11 +139,17 @@ function OrderDetailDrawer({ order, onReorder, onClose }) {
           <section className="order-detail__section">
             <h3>Items</h3>
             <ul className="order-detail__items">
-              {(order.items || []).map((item) => (
-                <li key={item.id}>
-                  {item.product_name} × {item.quantity}
-                </li>
-              ))}
+              {(order.items || []).map((item) => {
+                const optionsText = formatLineOptions(item)
+                return (
+                  <li key={item.id} className="order-detail__item">
+                    <span>
+                      {item.product_name} × {item.quantity}
+                    </span>
+                    {optionsText && <small>{optionsText}</small>}
+                  </li>
+                )
+              })}
             </ul>
           </section>
 
@@ -196,7 +202,7 @@ export default function Orders() {
 
   useEffect(() => {
     let active = true
-    Promise.all([api.orders(), api.products().catch(() => [])])
+    Promise.all([api.orders(90), api.products().catch(() => [])])
       .then(([rows, prods]) => {
         if (!active) return
         setOrders(Array.isArray(rows) ? rows : [])
@@ -216,14 +222,19 @@ export default function Orders() {
   function handleReorder(order) {
     const byId = new Map(products.map((p) => [p.id, p.slug]))
     const bySku = new Map(products.filter((p) => p.sku).map((p) => [p.sku, p.slug]))
-    const nextCart = { ...readCart() }
+    let nextCart = readCart()
     for (const item of order.items || []) {
       const slug = byId.get(item.product_id) || bySku.get(item.sku)
       if (slug) {
-        nextCart[slug] = (nextCart[slug] || 0) + item.quantity
+        nextCart = addCartLine(nextCart, {
+          slug,
+          quantity: item.quantity,
+          configuration: item.configuration || '',
+          warranty: item.warranty || '',
+          addons: Array.isArray(item.addons) ? item.addons : [],
+        })
       }
     }
-    writeCart(nextCart)
     setSelectedOrder(null)
     navigate('/app/products')
   }

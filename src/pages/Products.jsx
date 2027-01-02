@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import Icon from '../components/Icon'
 import OrderDrawer from '../components/OrderDrawer'
 import { api } from '../api/client'
-import { cartTotals, readCart, setCartQty, writeCart } from '../data/orderCart'
+import { cartTotals, getCartLines, getProductQty, readCart, setCartLineQty, setCartQty, writeCart } from '../data/orderCart'
 
 const CATEGORIES = [
   'All products',
@@ -71,6 +71,10 @@ export default function Products() {
     setCart((prev) => setCartQty(prev, slug, nextQty))
   }
 
+  function updateLineQty(lineKey, nextQty) {
+    setCart((prev) => setCartLineQty(prev, lineKey, nextQty))
+  }
+
   function clearCart() {
     writeCart({})
     setCart({})
@@ -78,9 +82,9 @@ export default function Products() {
 
   const drawerItems = useMemo(() => {
     const bySlug = new Map(products.map((p) => [p.slug, p]))
-    return Object.entries(cart)
-      .filter(([slug, qty]) => qty > 0 && bySlug.has(slug))
-      .map(([slug, quantity]) => ({ product: bySlug.get(slug), quantity }))
+    return getCartLines(cart)
+      .filter((l) => bySlug.has(l.slug))
+      .map((l) => ({ ...l, product: bySlug.get(l.slug) }))
   }, [cart, products])
 
   const categoryCounts = useMemo(() => {
@@ -206,7 +210,7 @@ export default function Products() {
           {!loading && !error && filtered.length > 0 && (
             <div className="products-grid">
               {filtered.map((p) => {
-                const qty = cart[p.slug] || 0
+                const qty = getProductQty(cart, p.slug)
                 const inOrder = qty > 0
                 const sku = p.sku || ''
                 return (
@@ -270,7 +274,7 @@ export default function Products() {
       <OrderDrawer
         open={drawerOpen}
         items={drawerItems}
-        onUpdateQty={updateQty}
+        onUpdateQty={updateLineQty}
         onClearCart={clearCart}
         onClose={() => setDrawerOpen(false)}
       />

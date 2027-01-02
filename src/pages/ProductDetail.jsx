@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import Icon from '../components/Icon'
 import OrderDrawer from '../components/OrderDrawer'
 import { api } from '../api/client'
-import { readCart, setCartQty, writeCart } from '../data/orderCart'
+import { addCartLine, getCartLines, readCart, setCartLineQty, writeCart } from '../data/orderCart'
 import { ADDON_SERVICES, WARRANTY_OPTIONS, getProductDetail } from '../data/productSpecs'
 import './ProductDetail.css'
 
@@ -53,8 +53,8 @@ export default function ProductDetail() {
     setAddons((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
   }
 
-  function updateCartQty(itemSlug, nextQty) {
-    setCart((prev) => setCartQty(prev, itemSlug, nextQty))
+  function updateCartLineQty(lineKey, nextQty) {
+    setCart((prev) => setCartLineQty(prev, lineKey, nextQty))
   }
 
   function clearCart() {
@@ -64,17 +64,25 @@ export default function ProductDetail() {
 
   function handleAddToOrder() {
     if (!product) return
-    const current = cart[product.slug] || 0
-    updateCartQty(product.slug, current + qty)
+    const selectedAddonTitles = ADDON_SERVICES.filter((a) => addons.includes(a.id)).map((a) => a.title)
+    setCart((prev) =>
+      addCartLine(prev, {
+        slug: product.slug,
+        quantity: qty,
+        configuration: config,
+        warranty,
+        addons: selectedAddonTitles,
+      }),
+    )
     setDrawerOpen(true)
   }
 
   const drawerItems = useMemo(() => {
     const bySlug = new Map(allProducts.map((p) => [p.slug, p]))
     if (product && !bySlug.has(product.slug)) bySlug.set(product.slug, product)
-    return Object.entries(cart)
-      .filter(([s, q]) => q > 0 && bySlug.has(s))
-      .map(([s, quantity]) => ({ product: bySlug.get(s), quantity }))
+    return getCartLines(cart)
+      .filter((l) => bySlug.has(l.slug))
+      .map((l) => ({ ...l, product: bySlug.get(l.slug) }))
   }, [cart, allProducts, product])
 
   const companySheet = useMemo(() => {
@@ -339,7 +347,7 @@ export default function ProductDetail() {
       <OrderDrawer
         open={drawerOpen}
         items={drawerItems}
-        onUpdateQty={updateCartQty}
+        onUpdateQty={updateCartLineQty}
         onClearCart={clearCart}
         onClose={() => setDrawerOpen(false)}
       />
